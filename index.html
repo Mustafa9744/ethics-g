@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engineering Ethics — Practice Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; line-height: 1.5; padding: 20px 14px 60px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  header h1 { font-size: 20px; font-weight: 700; color: #1e293b; }
+  header p { font-size: 13px; color: #64748b; margin-top: 2px; }
+  .score-box { background: #eff6ff; color: #1d4ed8; font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid #bfdbfe; }
+  .q-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+  .q-title { font-size: 15.5px; font-weight: 600; margin-bottom: 12px; color: #0f172a; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt { text-align: left; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; font-size: 14.5px; color: #334155; cursor: pointer; transition: 0.15s; display: flex; gap: 10px; align-items: flex-start; }
+  .opt:hover:not(:disabled) { border-color: #94a3b8; background: #f1f5f9; }
+  .opt b { color: #475569; flex-shrink: 0; }
+  .opt.correct { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+  .opt.correct b { color: #059669; }
+  .opt.wrong { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+  .opt.wrong b { color: #dc2626; }
+  .opt:disabled { cursor: default; }
+  .reset-btn { display: block; width: 100%; margin-top: 20px; background: #1e293b; color: #fff; border: none; padding: 13px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .reset-btn:hover { background: #334155; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Engineering Ethics Quiz</h1>
+      <p>24 Multiple Choice Questions</p>
+    </div>
+    <div class="score-box" id="score">0 / 24</div>
+  </header>
+  <div id="quiz"></div>
+  <button class="reset-btn" onclick="renderQuiz()">Reset Quiz</button>
+</div>
+
+<script>
+const QUESTIONS = [
+  { q: "1. Which is closest to the definition of ethics?", o: ["Written rules and laws set by the state", "Questioning right and wrong by reasoning", "Politeness habits in a society", "A company’s internal rules and guidelines", "Personal taste and individual preferences"], a: 1 },
+  { q: "2. Is every legal behavior ethical?", o: ["Yes, always", "Yes, if it passes every inspection", "Only clearly illegal behavior is unethical", "No, legal behavior can be unethical", "Law and ethics are exactly the same thing"], a: 3 },
+  { q: "3. Which is legal but unethical? (Assume no rule requires reporting.)", o: ["Taking a bribe", "Faking a test result", "Selling a product without mentioning a known risk", "Approving a project without having the authorization", "Paying for an extra safety test"], a: 2 },
+  { q: "4. Engineer X arrives 15 minutes late. Engineer Y hides a failed test result from the customer. Which is correct?", o: ["X broke etiquette; Y broke ethics", "Both broke etiquette only", "Both broke ethics equally", "X broke ethics; Y broke etiquette", "Neither broke anything"], a: 0 },
+  { q: "5. Which is NOT a feature of engineering as a profession?", o: ["Specialized knowledge", "Licensure and formal authorization", "A written code of ethics", "A duty to protect the safety of the public", "Putting the employer before the public"], a: 4 },
+  { q: "6. A person crosses a bridge without checking the calculations. Why?", o: ["Calculations do not matter", "They trust the engineer and the signature", "Bridges never collapse", "Insurance pays for any damage afterwards", "The state redoes every single calculation"], a: 1 },
+  { q: "7. Which belongs to the “institutional” layer of responsibility?", o: ["A person’s conscience", "A chamber’s code of ethics", "The engineer’s own signature", "Company deadline pressure and culture", "A graduation diploma and grade average"], a: 3 },
+  { q: "8. An engineer signs with incomplete data. The company only punishes them and keeps the same pressure. What happens?", o: ["The same error can happen with someone else", "The problem is solved completely and for good", "The company can no longer be held responsible", "The code of ethics changes automatically", "The error can never happen again"], a: 0 },
+  { q: "9. What is the problem with “Everyone in the industry does it”?", o: ["The law does not allow it", "Ethics looks only at the law", "Being common does not make it right", "What everyone does is right", "Industry practice is always ethical"], a: 2 },
+  { q: "10. Why do MÜDEK and ABET require ethical responsibility?", o: ["So graduates find jobs easily", "To raise grade averages", "So technical errors never happen", "To protect graduates from legal responsibility", "Because decisions affect life and safety"], a: 4 },
+  { q: "11. What does utilitarianism look at?", o: ["Outcomes and benefit", "Intentions and good will", "Rules", "Character and virtues", "The law"], a: 0 },
+  { q: "12. What does duty ethics (deontology) look at?", o: ["Outcomes", "Character and virtues", "Following rules and duties", "The majority’s benefit", "Personal interest and profit"], a: 2 },
+  { q: "13. Which is the question of virtue ethics?", o: ["Which outcome gives more benefit overall?", "Which rule applies?", "Whose rights were violated?", "What does the law say?", "What kind of person should I be?"], a: 4 },
+  { q: "14. Which view objects most to moving a village because “the total benefit is greater”?", o: ["The utilitarian view", "Rights and justice", "The written law alone", "The ethical egoism view", "None of them"], a: 1 },
+  { q: "15. Why might a strict deontologist refuse to pull the lever?", o: ["Five people are fewer than one", "The law strictly forbids it", "Outcomes cannot be known", "Deliberately killing an innocent person is wrong", "They think their own character is not virtuous enough"], a: 3 },
+  { q: "16. What is a weakness of utilitarianism?", o: ["Its rules are too strict", "It can justify harming a minority", "It treats character as the only real measure", "It never looks at outcomes", "It puts rights above everything"], a: 1 },
+  { q: "17. What is a weakness of virtue ethics?", o: ["It may not give clear direction in a crisis", "It can justify harming a small minority group", "Its rules can conflict with each other", "It ignores rights", "It looks only at outcomes"], a: 0 },
+  { q: "18. An engineer reports a flaw in their own design although no law forces it. Which theory explains this best?", o: ["Utilitarianism: reporting is cheap", "Duty ethics: the law required it", "Rights: their own rights were violated", "Virtue ethics: honesty and courage", "Ethical egoism: reputation rises"], a: 3 },
+  { q: "19. A utilitarian pulls the lever; a deontologist does not. What does this show?", o: ["One of them calculated wrongly", "Ethics is completely arbitrary, anyone can choose", "The law always settles it", "Utilitarianism is always right, in every case", "Consistent frameworks can reach different results"], a: 4 },
+  { q: "20. Why do codes of ethics use several theories together?", o: ["The authors do not know philosophy", "Theories always give the same answer", "Every theory has a weakness", "The law requires it", "Utilitarianism alone is enough"], a: 2 },
+  { q: "21. What is moral autonomy?", o: ["Doing whatever one wants", "Never obeying authority", "Deciding on one’s own reasoning and owning it", "Following every single instruction without question", "Obeying only the law"], a: 2 },
+  { q: "22. An engineer approves a part knowing a test was skipped: “My manager asked.” Who is responsible?", o: ["Still the engineer; the signature is theirs", "Only the manager, because the manager decided", "Nobody", "Only the company", "Nobody, as long as the order was not written"], a: 0 },
+  { q: "23. Which is NOT healthy obedience but overridden autonomy?", o: ["Carrying out a supervisor’s technical decision in their field", "Following a checklist while knowing the reasons", "Objecting in writing and continuing the work", "Approving an inadequate result because the boss asked", "Applying a procedure while understanding it"], a: 3 },
+  { q: "24. What does Milgram’s experiment show?", o: ["The participants were cruel people", "The results apply only in the laboratory", "The authority openly threatened and then punished them", "The participants were physically unable to stop", "Ordinary people may hand their judgment to authority"], a: 4 }
+];
+
+const LETTERS = ["A", "B", "C", "D", "E"];
+let score = 0;
+
+function renderQuiz() {
+  score = 0;
+  document.getElementById("score").textContent = `0 / ${QUESTIONS.length}`;
+  const container = document.getElementById("quiz");
+  container.innerHTML = "";
+
+  QUESTIONS.forEach((item, qi) => {
+    const card = document.createElement("div");
+    card.className = "q-card";
+    card.innerHTML = `<div class="q-title">${item.q}</div><div class="opts"></div>`;
+    const optsEl = card.querySelector(".opts");
+
+    item.o.forEach((text, oi) => {
+      const btn = document.createElement("button");
+      btn.className = "opt";
+      btn.innerHTML = `<b>${LETTERS[oi]})</b><span>${text}</span>`;
+      btn.onclick = () => {
+        const allBtns = optsEl.querySelectorAll("button");
+        allBtns.forEach(b => b.disabled = true);
+        if (oi === item.a) {
+          btn.classList.add("correct");
+          score++;
+          document.getElementById("score").textContent = `${score} / ${QUESTIONS.length}`;
+        } else {
+          btn.classList.add("wrong");
+          allBtns[item.a].classList.add("correct");
+        }
+      };
+      optsEl.appendChild(btn);
+    });
+    container.appendChild(card);
+  });
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
